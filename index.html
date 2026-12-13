@@ -7,7 +7,7 @@
 <title>THAI TIK V2.2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
 .app{max-width:480px;margin:auto;height:100dvh;background:#111;position:relative;overflow:hidden}
 header{height:58px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
 .logo{font-size:23px;color:#ff315b;font-weight:bold}
@@ -15,19 +15,20 @@ header{height:58px;padding:12px 16px;display:flex;justify-content:space-between;
 .screen.active{display:block}
 .card{background:#222;margin:15px;padding:18px;border-radius:13px}
 input{width:100%;padding:14px;margin:8px 0;background:#111;color:white;border:1px solid #555;border-radius:9px;font-size:16px}
-button{border:0;background:#ff315b;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;font-size:15px}
-button:disabled{opacity:.5}
+button{border:0;background:#ff315b;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%;margin-top:8px}
 .secondary{background:#444}
 .muted{color:#aaa;font-size:13px}
 .status{padding:12px;border-radius:8px;background:#292929;color:#ddd;margin-top:12px;font-size:13px}
 nav{height:55px;position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;align-items:center;background:#080808;border-top:1px solid #333}
-nav button{background:none;font-size:12px;padding:5px}
-.post{height:100%;min-height:420px;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
-.post video{width:100%;height:100%;object-fit:contain}
-.info{position:absolute;bottom:18px;left:15px;text-shadow:0 2px 5px black}
+nav button{background:none;font-size:12px;padding:5px;color:#bbb}
+nav button.active-nav{color:#ff315b}
+.post{min-height:420px;position:relative;background:#000;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #222}
+.post video{width:100%;max-height:70dvh;object-fit:contain}
+.info{position:absolute;bottom:14px;left:15px;right:15px;text-shadow:0 2px 5px black;pointer-events:none}
 .item{padding:14px;border-bottom:1px solid #444}
-video.preview{width:100%;max-height:280px;background:#000}
+video.preview{width:100%;max-height:280px;background:#000;margin-top:8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -49,20 +50,12 @@ video.preview{width:100%;max-height:280px;background:#000}
   <h2>สมาชิก THAI TIK</h2>
   <p class="muted">ดูคลิปได้โดยไม่ต้องสมัครสมาชิก</p>
 
-  <input id="email" type="email"
-   autocomplete="email" placeholder="อีเมล">
+  <input id="email" type="email" autocomplete="email" placeholder="อีเมล">
+  <input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)">
+  <input id="nickname" autocomplete="nickname" placeholder="ชื่อที่แสดง (ใช้ตอนสมัคร)">
 
-  <input id="password" type="password"
-   autocomplete="current-password" placeholder="รหัสผ่าน">
-
-  <input id="nickname" autocomplete="nickname"
-   placeholder="ชื่อที่แสดง (ใช้ตอนสมัคร)">
-
-  <button class="full" id="registerBtn"
-   onclick="register()">สมัครสมาชิก</button>
-
-  <button class="full secondary" id="loginBtn"
-   onclick="login()">เข้าสู่ระบบ</button>
+  <button class="full" id="registerBtn" onclick="register()">สมัครสมาชิก</button>
+  <button class="full secondary" id="loginBtn" onclick="login()">เข้าสู่ระบบ</button>
 
   <div id="message" class="status">
    กรุณากรอกข้อมูลเพื่อสมัครหรือเข้าสู่ระบบ
@@ -73,14 +66,14 @@ video.preview{width:100%;max-height:280px;background:#000}
 <section id="upload" class="screen">
  <div class="card">
   <h2>＋ เพิ่มวิดีโอ</h2>
-  <p class="muted">เลือกคลิปจาก iPhone</p>
+  <p class="muted">เลือกคลิปจาก iPhone (เก็บในเครื่องนี้)</p>
 
   <input id="file" type="file" accept="video/*">
   <input id="caption" placeholder="คำบรรยายคลิป">
 
   <video id="preview" class="preview" controls playsinline hidden></video>
 
-  <button class="full" onclick="saveVideo()">
+  <button class="full" id="saveVideoBtn" onclick="saveVideo()">
    บันทึกคลิปในมือถือ
   </button>
  </div>
@@ -96,15 +89,15 @@ video.preview{width:100%;max-height:280px;background:#000}
   <h2>โปรไฟล์</h2>
   <p id="profileName"></p>
   <p id="profileEmail" class="muted"></p>
-  <button class="full secondary" onclick="logout()">ออกจากระบบ</button>
+  <button class="full secondary" id="logoutBtn" onclick="logout()">ออกจากระบบ</button>
  </div>
 </section>
 
 <nav>
- <button onclick="show('home')">🏠<br>หน้าแรก</button>
- <button onclick="show('account')">👤<br>สมาชิก</button>
- <button onclick="show('upload')">➕<br>ลงคลิป</button>
- <button onclick="show('profile')">⚙️<br>โปรไฟล์</button>
+ <button id="nav-home" class="active-nav" onclick="show('home')">🏠<br>หน้าแรก</button>
+ <button id="nav-account" onclick="show('account')">👤<br>สมาชิก</button>
+ <button id="nav-upload" onclick="show('upload')">➕<br>ลงคลิป</button>
+ <button id="nav-profile" onclick="show('profile')">⚙️<br>โปรไฟล์</button>
 </nav>
 </div>
 
@@ -113,6 +106,7 @@ video.preview{width:100%;max-height:280px;background:#000}
 
 let db = null;
 let currentUser = null;
+let currentNickname = '';
 let chosenFile = null;
 let previewURL = null;
 let feedURLs = [];
@@ -130,24 +124,25 @@ function setBusy(busy) {
 }
 
 function openDatabase() {
- return new Promise((resolve,reject) => {
-  if(!window.indexedDB) {
-   reject(new Error('Safari ไม่รองรับ IndexedDB'));
+ return new Promise((resolve, reject) => {
+  if (!window.indexedDB) {
+   reject(new Error('เบราว์เซอร์ไม่รองรับ IndexedDB'));
    return;
   }
 
-  const request = indexedDB.open(DB_NAME,DB_VERSION);
+  const request = indexedDB.open(DB_NAME, DB_VERSION);
 
   request.onupgradeneeded = event => {
    const database = event.target.result;
 
-   if(!database.objectStoreNames.contains('users')) {
-    database.createObjectStore('users',{keyPath:'email'});
+   if (!database.objectStoreNames.contains('users')) {
+    database.createObjectStore('users', { keyPath: 'email' });
    }
 
-   if(!database.objectStoreNames.contains('videos')) {
-    database.createObjectStore('videos',{
-     keyPath:'id',autoIncrement:true
+   if (!database.objectStoreNames.contains('videos')) {
+    database.createObjectStore('videos', {
+     keyPath: 'id',
+     autoIncrement: true
     });
    }
   };
@@ -166,18 +161,18 @@ function openDatabase() {
  });
 }
 
-function getRecord(storeName,key) {
- return new Promise((resolve,reject) => {
-  const tx = db.transaction(storeName,'readonly');
+function getRecord(storeName, key) {
+ return new Promise((resolve, reject) => {
+  const tx = db.transaction(storeName, 'readonly');
   const req = tx.objectStore(storeName).get(key);
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
  });
 }
 
-function saveRecord(storeName,value) {
- return new Promise((resolve,reject) => {
-  const tx = db.transaction(storeName,'readwrite');
+function saveRecord(storeName, value) {
+ return new Promise((resolve, reject) => {
+  const tx = db.transaction(storeName, 'readwrite');
   tx.objectStore(storeName).put(value);
   tx.oncomplete = () => resolve();
   tx.onerror = () => reject(tx.error);
@@ -186,8 +181,8 @@ function saveRecord(storeName,value) {
 }
 
 function getAllVideos() {
- return new Promise((resolve,reject) => {
-  const tx = db.transaction('videos','readonly');
+ return new Promise((resolve, reject) => {
+  const tx = db.transaction('videos', 'readonly');
   const req = tx.objectStore('videos').getAll();
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
@@ -195,13 +190,13 @@ function getAllVideos() {
 }
 
 async function hashPassword(password) {
- if(!window.crypto || !crypto.subtle) {
-  throw new Error('ต้องเปิดเว็บไซต์ผ่าน HTTPS เพื่อรักษาความปลอดภัย');
+ if (!window.crypto || !crypto.subtle) {
+  throw new Error('ต้องเปิดเว็บไซต์ผ่าน HTTPS หรือ localhost เพื่อเข้ารหัสผ่าน');
  }
  const data = new TextEncoder().encode(password);
- const result = await crypto.subtle.digest('SHA-256',data);
+ const result = await crypto.subtle.digest('SHA-256', data);
  return Array.from(new Uint8Array(result))
-  .map(x=>x.toString(16).padStart(2,'0')).join('');
+  .map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
 function cleanEmail(value) {
@@ -209,89 +204,93 @@ function cleanEmail(value) {
 }
 
 async function register() {
- if(!db) return message('ฐานข้อมูลยังไม่พร้อม กรุณารอสักครู่');
+ if (!db) return message('ฐานข้อมูลยังไม่พร้อม กรุณารอสักครู่');
 
  const email = cleanEmail(document.getElementById('email').value);
  const password = document.getElementById('password').value;
  const nickname = document.getElementById('nickname').value.trim();
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
   return message('กรุณากรอกอีเมลให้ถูกต้อง');
 
- if(password.length < 8)
+ if (password.length < 8)
   return message('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
 
- if(!nickname)
-  return message('กรุณากรอกชื่อสมาชิก');
+ if (!nickname)
+  return message('กรุณากรอกชื่อที่แสดง');
 
  setBusy(true);
 
  try {
-  const oldUser = await getRecord('users',email);
+  const oldUser = await getRecord('users', email);
 
-  if(oldUser) {
+  if (oldUser) {
    message('อีเมลนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ');
    return;
   }
 
   const passwordHash = await hashPassword(password);
 
-  await saveRecord('users',{
-   email:email,
-   passwordHash:passwordHash,
-   nickname:nickname,
-   createdAt:Date.now()
+  await saveRecord('users', {
+   email,
+   passwordHash,
+   nickname,
+   createdAt: Date.now()
   });
 
   currentUser = email;
-  localStorage.setItem('thai_session',email);
+  currentNickname = nickname;
+  localStorage.setItem('thai_session', email);
+  localStorage.setItem('thai_name', nickname);
 
+  document.getElementById('password').value = '';
   message('สมัครสมาชิกสำเร็จแล้ว!');
   updateAccount();
   show('home');
-
- } catch(error) {
-  message('เกิดข้อผิดพลาด: '+error.message);
+ } catch (error) {
+  message('เกิดข้อผิดพลาด: ' + error.message);
  } finally {
   setBusy(false);
  }
 }
 
 async function login() {
- if(!db) return message('ฐานข้อมูลยังไม่พร้อม');
+ if (!db) return message('ฐานข้อมูลยังไม่พร้อม');
 
  const email = cleanEmail(document.getElementById('email').value);
  const password = document.getElementById('password').value;
 
- if(!email || !password)
+ if (!email || !password)
   return message('กรุณากรอกอีเมลและรหัสผ่าน');
 
  setBusy(true);
 
  try {
-  const user = await getRecord('users',email);
+  const user = await getRecord('users', email);
 
-  if(!user) {
+  if (!user) {
    message('ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน');
    return;
   }
 
   const hash = await hashPassword(password);
 
-  if(hash !== user.passwordHash) {
+  if (hash !== user.passwordHash) {
    message('รหัสผ่านไม่ถูกต้อง');
    return;
   }
 
   currentUser = email;
-  localStorage.setItem('thai_session',email);
+  currentNickname = user.nickname || email;
+  localStorage.setItem('thai_session', email);
+  localStorage.setItem('thai_name', currentNickname);
 
+  document.getElementById('password').value = '';
   message('เข้าสู่ระบบสำเร็จ!');
   updateAccount();
   show('home');
-
- } catch(error) {
-  message('เข้าสู่ระบบไม่สำเร็จ: '+error.message);
+ } catch (error) {
+  message('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
  } finally {
   setBusy(false);
  }
@@ -299,75 +298,100 @@ async function login() {
 
 async function restoreSession() {
  const email = localStorage.getItem('thai_session');
- if(!email) return;
+ if (!email) return;
 
- const user = await getRecord('users',email);
+ const user = await getRecord('users', email);
 
- if(user) {
+ if (user) {
   currentUser = email;
-  updateAccount();
+  currentNickname = user.nickname || localStorage.getItem('thai_name') || email;
+  localStorage.setItem('thai_name', currentNickname);
+ } else {
+  currentUser = null;
+  currentNickname = '';
+  localStorage.removeItem('thai_session');
+  localStorage.removeItem('thai_name');
  }
 }
 
 function updateAccount() {
- const name = currentUser ?
-  localStorage.getItem('thai_name') || currentUser : 'ผู้เข้าชม';
+ const display = currentUser ? (currentNickname || currentUser) : 'ผู้เข้าชม';
 
- document.getElementById('userLabel').textContent = name;
- document.getElementById('profileName').textContent = name;
- document.getElementById('profileEmail').textContent = currentUser || 'ยังไม่ได้สมัคร';
+ document.getElementById('userLabel').textContent = display;
+ document.getElementById('profileName').textContent = currentUser
+  ? 'ชื่อที่แสดง: ' + display
+  : 'ยังไม่ได้เข้าสู่ระบบ';
+ document.getElementById('profileEmail').textContent = currentUser || 'ยังไม่ได้สมัครสมาชิก';
+ document.getElementById('logoutBtn').style.display = currentUser ? 'block' : 'none';
 }
 
 function logout() {
  currentUser = null;
+ currentNickname = '';
  localStorage.removeItem('thai_session');
+ localStorage.removeItem('thai_name');
  updateAccount();
  show('home');
 }
 
 function show(id) {
- if(id==='upload' && !currentUser) {
-  alert('กรุณาสมัครสมาชิกก่อนลงคลิป');
-  id='account';
+ if (id === 'upload' && !currentUser) {
+  alert('กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อนลงคลิป');
+  id = 'account';
  }
 
  document.querySelectorAll('.screen')
-  .forEach(el=>el.classList.remove('active'));
+  .forEach(el => el.classList.remove('active'));
 
  document.getElementById(id).classList.add('active');
 
- if(id==='home') renderFeed();
- if(id==='upload') renderMine();
+ document.querySelectorAll('nav button')
+  .forEach(btn => btn.classList.remove('active-nav'));
+
+ const activeNav = document.getElementById('nav-' + id);
+ if (activeNav) activeNav.classList.add('active-nav');
+
+ if (id === 'home') renderFeed();
+ if (id === 'upload') renderMine();
+ if (id === 'profile') updateAccount();
 }
 
-document.getElementById('file').addEventListener('change',event=>{
+document.getElementById('file').addEventListener('change', event => {
  chosenFile = event.target.files[0] || null;
 
  const preview = document.getElementById('preview');
 
- if(previewURL) URL.revokeObjectURL(previewURL);
+ if (previewURL) {
+  URL.revokeObjectURL(previewURL);
+  previewURL = null;
+ }
 
- if(chosenFile) {
+ if (chosenFile) {
   previewURL = URL.createObjectURL(chosenFile);
   preview.src = previewURL;
   preview.hidden = false;
  } else {
+  preview.removeAttribute('src');
   preview.hidden = true;
  }
 });
 
 async function saveVideo() {
- if(!currentUser) return alert('กรุณาเข้าสู่ระบบ');
- if(!chosenFile) return alert('กรุณาเลือกวิดีโอ');
- if(!db) return alert('ฐานข้อมูลยังไม่พร้อม');
+ if (!currentUser) return alert('กรุณาเข้าสู่ระบบ');
+ if (!chosenFile) return alert('กรุณาเลือกวิดีโอ');
+ if (!db) return alert('ฐานข้อมูลยังไม่พร้อม');
+
+ const btn = document.getElementById('saveVideoBtn');
+ btn.disabled = true;
 
  try {
-  await saveRecord('videos',{
-   owner:currentUser,
-   name:document.getElementById('caption').value.trim(),
-   blob:chosenFile,
-   published:false,
-   date:Date.now()
+  await saveRecord('videos', {
+   owner: currentUser,
+   ownerName: currentNickname || currentUser,
+   name: document.getElementById('caption').value.trim(),
+   blob: chosenFile,
+   published: false,
+   date: Date.now()
   });
 
   alert('บันทึกคลิปในมือถือสำเร็จ');
@@ -375,124 +399,135 @@ async function saveVideo() {
   chosenFile = null;
   document.getElementById('file').value = '';
   document.getElementById('caption').value = '';
+  document.getElementById('preview').removeAttribute('src');
   document.getElementById('preview').hidden = true;
 
-  if(previewURL) URL.revokeObjectURL(previewURL);
-  previewURL = null;
+  if (previewURL) {
+   URL.revokeObjectURL(previewURL);
+   previewURL = null;
+  }
 
-  renderMine();
-
- } catch(error) {
-  alert('บันทึกวิดีโอไม่ได้: '+error.message);
+  await renderMine();
+ } catch (error) {
+  alert('บันทึกวิดีโอไม่ได้: ' + error.message);
+ } finally {
+  btn.disabled = false;
  }
 }
 
 async function renderMine() {
- if(!db || !currentUser) return;
+ if (!db || !currentUser) return;
 
  const box = document.getElementById('myVideos');
  box.textContent = '';
 
  try {
   const items = await getAllVideos();
+  const mine = items.filter(x => x.owner === currentUser).reverse();
 
-  items.filter(x=>x.owner===currentUser).reverse().forEach(item=>{
+  if (!mine.length) {
+   const empty = document.createElement('p');
+   empty.className = 'muted';
+   empty.textContent = 'ยังไม่มีคลิปที่บันทึกไว้';
+   box.appendChild(empty);
+   return;
+  }
+
+  mine.forEach(item => {
    const el = document.createElement('div');
-   el.className='item';
+   el.className = 'item';
 
-   const title=document.createElement('p');
-   title.textContent=item.name || 'วิดีโอของฉัน';
+   const title = document.createElement('p');
+   title.textContent = item.name || 'วิดีโอของฉัน';
 
-   const status=document.createElement('p');
-   status.className='muted';
-   status.textContent=item.published?'เผยแพร่ในเครื่อง':'ส่วนตัว';
+   const status = document.createElement('p');
+   status.className = 'muted';
+   status.textContent = item.published ? 'เผยแพร่ในเครื่อง' : 'ส่วนตัว';
 
-   const publish=document.createElement('button');
-   publish.textContent=item.published?'ตั้งเป็นส่วนตัว':'เผยแพร่';
-   publish.onclick=()=>togglePublish(item.id,!item.published);
+   const publish = document.createElement('button');
+   publish.textContent = item.published ? 'ตั้งเป็นส่วนตัว' : 'เผยแพร่';
+   publish.onclick = () => togglePublish(item.id, !item.published);
 
-   const del=document.createElement('button');
-   del.className='secondary';
-   del.style.marginLeft='8px';
-   del.textContent='ลบ';
-   del.onclick=()=>deleteVideo(item.id);
+   const del = document.createElement('button');
+   del.className = 'secondary';
+   del.style.marginLeft = '8px';
+   del.textContent = 'ลบ';
+   del.onclick = () => deleteVideo(item.id);
 
-   el.append(title,status,publish,del);
+   el.append(title, status, publish, del);
    box.appendChild(el);
   });
-
- } catch(error) {
-  box.textContent='โหลดคลิปไม่สำเร็จ';
+ } catch (error) {
+  box.textContent = 'โหลดคลิปไม่สำเร็จ';
  }
 }
 
 async function renderFeed() {
- if(!db) return;
+ if (!db) return;
 
- const feed=document.getElementById('feed');
+ const feed = document.getElementById('feed');
 
- feedURLs.forEach(url=>URL.revokeObjectURL(url));
- feedURLs=[];
-
- feed.textContent='';
+ feedURLs.forEach(url => URL.revokeObjectURL(url));
+ feedURLs = [];
+ feed.textContent = '';
 
  try {
-  const items=await getAllVideos();
-  const posts=items.filter(x=>x.published).reverse();
+  const items = await getAllVideos();
+  const posts = items.filter(x => x.published).reverse();
 
-  if(!posts.length) {
-   const card=document.createElement('div');
-   card.className='card';
-   card.innerHTML='<h2>🇹🇭 THAI TIK</h2><p>พื้นที่วิดีโอของคนไทย</p><p class="muted">ยังไม่มีคลิปสาธารณะในเครื่องนี้</p>';
+  if (!posts.length) {
+   const card = document.createElement('div');
+   card.className = 'card';
+   card.innerHTML = '<h2>🇹🇭 THAI TIK</h2><p>พื้นที่วิดีโอของคนไทย</p><p class="muted">ยังไม่มีคลิปสาธารณะในเครื่องนี้</p>';
    feed.appendChild(card);
    return;
   }
 
-  posts.forEach(item=>{
-   const post=document.createElement('div');
-   post.className='post';
+  posts.forEach(item => {
+   const post = document.createElement('div');
+   post.className = 'post';
 
-   const video=document.createElement('video');
-   const url=URL.createObjectURL(item.blob);
+   const video = document.createElement('video');
+   const url = URL.createObjectURL(item.blob);
    feedURLs.push(url);
-   video.src=url;
-   video.controls=true;
-   video.playsInline=true;
-   video.loop=true;
+   video.src = url;
+   video.controls = true;
+   video.playsInline = true;
+   video.loop = true;
 
-   const info=document.createElement('div');
-   info.className='info';
-   info.textContent='@'+item.owner+' '+item.name;
+   const info = document.createElement('div');
+   info.className = 'info';
+   const author = item.ownerName || item.owner;
+   info.textContent = '@' + author + (item.name ? ' — ' + item.name : '');
 
-   post.append(video,info);
+   post.append(video, info);
    feed.appendChild(post);
   });
-
- } catch(error) {
-  feed.textContent='โหลดวิดีโอไม่สำเร็จ';
+ } catch (error) {
+  feed.textContent = 'โหลดวิดีโอไม่สำเร็จ';
  }
 }
 
-async function togglePublish(id,value) {
- const item=await getRecord('videos',id);
- if(!item) return;
+async function togglePublish(id, value) {
+ const item = await getRecord('videos', id);
+ if (!item) return;
 
- item.published=value;
- await saveRecord('videos',item);
+ item.published = value;
+ await saveRecord('videos', item);
 
- renderMine();
- renderFeed();
+ await renderMine();
+ await renderFeed();
 }
 
 async function deleteVideo(id) {
- if(!confirm('ต้องการลบคลิปนี้หรือไม่?')) return;
+ if (!confirm('ต้องการลบคลิปนี้หรือไม่?')) return;
 
- const tx=db.transaction('videos','readwrite');
+ const tx = db.transaction('videos', 'readwrite');
  tx.objectStore('videos').delete(id);
 
- tx.oncomplete=()=>{
-  renderMine();
-  renderFeed();
+ tx.oncomplete = async () => {
+  await renderMine();
+  await renderFeed();
  };
 }
 
@@ -502,9 +537,9 @@ async function startApp() {
   await restoreSession();
   updateAccount();
   await renderFeed();
- } catch(error) {
-  document.getElementById('feed').textContent=
-   'เปิดฐานข้อมูลไม่ได้: '+error.message;
+ } catch (error) {
+  document.getElementById('feed').textContent =
+   'เปิดฐานข้อมูลไม่ได้: ' + error.message;
  }
 }
 
