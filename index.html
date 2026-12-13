@@ -1,33 +1,34 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#080808">
-<title>THAI TIK</title>
+<title>THAI TIK V2.2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:white;font-family:Arial}
-.app{max-width:480px;margin:auto;height:100dvh;background:#080808;position:relative;overflow:hidden}
-header{height:55px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#080808}
-.logo{font-size:23px;font-weight:bold;color:#ff315b}
-button{border:0;cursor:pointer;color:white;background:#ff315b;padding:10px 14px;border-radius:20px}
-.screen{display:none;height:calc(100% - 110px);overflow:auto}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+.app{max-width:480px;margin:auto;height:100dvh;background:#111;position:relative;overflow:hidden}
+header{height:58px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
+.logo{font-size:23px;color:#ff315b;font-weight:bold}
+.screen{display:none;height:calc(100% - 113px);overflow-y:auto}
 .screen.active{display:block}
-#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
-.post{height:100%;min-height:400px;position:relative;scroll-snap-align:start;background:#181818;display:flex;align-items:center;justify-content:center}
-.post video{width:100%;height:100%;object-fit:contain;background:#000}
-.demo{font-size:25px;text-align:center;background:linear-gradient(140deg,#6a164f,#182b61,#111);width:100%;height:100%;display:grid;place-content:center}
-.info{position:absolute;bottom:22px;left:15px;right:75px;text-shadow:0 2px 5px black}
-.actions{position:absolute;right:12px;bottom:35px;display:grid;gap:16px;text-align:center}
-.actions button{width:44px;height:44px;padding:0;border-radius:50%;background:#333;font-size:20px}
-.actions small{display:block;font-size:11px}
-nav{height:55px;position:absolute;bottom:0;width:100%;background:#080808;border-top:1px solid #333;display:flex;justify-content:space-around;align-items:center}
-nav button{background:none;font-size:12px;padding:5px}
-.card{margin:15px;background:#202020;padding:16px;border-radius:13px}
-input{width:100%;padding:13px;margin:8px 0;background:#111;color:white;border:1px solid #555;border-radius:8px}
+.card{background:#222;margin:15px;padding:18px;border-radius:13px}
+input{width:100%;padding:14px;margin:8px 0;background:#111;color:white;border:1px solid #555;border-radius:9px;font-size:16px}
+button{border:0;background:#ff315b;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;font-size:15px}
+button:disabled{opacity:.5}
+.full{width:100%;margin-top:8px}
+.secondary{background:#444}
 .muted{color:#aaa;font-size:13px}
-.item{padding:12px;border-bottom:1px solid #444}
+.status{padding:12px;border-radius:8px;background:#292929;color:#ddd;margin-top:12px;font-size:13px}
+nav{height:55px;position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;align-items:center;background:#080808;border-top:1px solid #333}
+nav button{background:none;font-size:12px;padding:5px}
+.post{height:100%;min-height:420px;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.post video{width:100%;height:100%;object-fit:contain}
+.info{position:absolute;bottom:18px;left:15px;text-shadow:0 2px 5px black}
+.item{padding:14px;border-bottom:1px solid #444}
+video.preview{width:100%;max-height:280px;background:#000}
 </style>
 </head>
 <body>
@@ -35,256 +36,480 @@ input{width:100%;padding:13px;margin:8px 0;background:#111;color:white;border:1p
 
 <header>
  <div class="logo">🇹🇭 THAI TIK</div>
- <button id="accountBtn" onclick="show('account')">เข้าสู่ระบบ</button>
+ <small id="userLabel">ผู้เข้าชม</small>
 </header>
 
-<!-- ดูคลิปได้โดยไม่ต้องสมัคร -->
 <section id="home" class="screen active">
- <div id="feed"></div>
-</section>
-
-<!-- ค้นหา -->
-<section id="discover" class="screen">
- <div class="card">
-  <h2>🔍 ค้นหาวิดีโอ</h2>
-  <input id="search" placeholder="ค้นหาคลิปหรือชื่อครีเอเตอร์"
-   oninput="renderFeed()">
-  <div id="results"></div>
+ <div id="feed">
+  <div class="card">กำลังโหลด THAI TIK...</div>
  </div>
 </section>
 
-<!-- สมัครสมาชิก -->
 <section id="account" class="screen">
  <div class="card">
   <h2>สมาชิก THAI TIK</h2>
-  <p class="muted">ดูคลิปไม่จำเป็นต้องสมัครสมาชิก</p>
-  <input id="email" type="email" placeholder="อีเมล">
-  <input id="nickname" placeholder="ชื่อที่แสดง">
-  <button onclick="login()">สมัคร / เข้าสู่ระบบต้นแบบ</button>
-  <p id="accountInfo" class="muted"></p>
-  <button onclick="logout()" style="background:#555">ออกจากระบบ</button>
+  <p class="muted">ดูคลิปได้โดยไม่ต้องสมัครสมาชิก</p>
+
+  <input id="email" type="email"
+   autocomplete="email" placeholder="อีเมล">
+
+  <input id="password" type="password"
+   autocomplete="current-password" placeholder="รหัสผ่าน">
+
+  <input id="nickname" autocomplete="nickname"
+   placeholder="ชื่อที่แสดง (ใช้ตอนสมัคร)">
+
+  <button class="full" id="registerBtn"
+   onclick="register()">สมัครสมาชิก</button>
+
+  <button class="full secondary" id="loginBtn"
+   onclick="login()">เข้าสู่ระบบ</button>
+
+  <div id="message" class="status">
+   กรุณากรอกข้อมูลเพื่อสมัครหรือเข้าสู่ระบบ
+  </div>
  </div>
 </section>
 
-<!-- ลงคลิป -->
 <section id="upload" class="screen">
  <div class="card">
-  <h2>＋ สร้างวิดีโอ</h2>
-  <p class="muted">คลิปจะถูกเก็บไว้ในมือถือก่อน</p>
+  <h2>＋ เพิ่มวิดีโอ</h2>
+  <p class="muted">เลือกคลิปจาก iPhone</p>
+
   <input id="file" type="file" accept="video/*">
-  <input id="caption" placeholder="เขียนคำบรรยาย">
-  <video id="preview" controls style="width:100%" hidden></video>
-  <button onclick="saveVideo()">บันทึกคลิปส่วนตัว</button>
+  <input id="caption" placeholder="คำบรรยายคลิป">
+
+  <video id="preview" class="preview" controls playsinline hidden></video>
+
+  <button class="full" onclick="saveVideo()">
+   บันทึกคลิปในมือถือ
+  </button>
  </div>
+
  <div class="card">
   <h3>คลิปของฉัน</h3>
   <div id="myVideos"></div>
  </div>
 </section>
 
+<section id="profile" class="screen">
+ <div class="card">
+  <h2>โปรไฟล์</h2>
+  <p id="profileName"></p>
+  <p id="profileEmail" class="muted"></p>
+  <button class="full secondary" onclick="logout()">ออกจากระบบ</button>
+ </div>
+</section>
+
 <nav>
  <button onclick="show('home')">🏠<br>หน้าแรก</button>
- <button onclick="show('discover')">🔍<br>ค้นหา</button>
- <button onclick="show('upload')">➕<br>ลงคลิป</button>
  <button onclick="show('account')">👤<br>สมาชิก</button>
+ <button onclick="show('upload')">➕<br>ลงคลิป</button>
+ <button onclick="show('profile')">⚙️<br>โปรไฟล์</button>
 </nav>
 </div>
 
 <script>
-let db, user=localStorage.getItem('thai_user');
-let chosen=null;
-let objectUrls=[];
+'use strict';
 
-const req=indexedDB.open('THAI_TIK_V2',1);
-req.onupgradeneeded=e=>{
- e.target.result.createObjectStore('videos',{
-  keyPath:'id',autoIncrement:true
+let db = null;
+let currentUser = null;
+let chosenFile = null;
+let previewURL = null;
+let feedURLs = [];
+
+const DB_NAME = 'THAITIK_V22';
+const DB_VERSION = 1;
+
+function message(text) {
+ document.getElementById('message').textContent = text;
+}
+
+function setBusy(busy) {
+ document.getElementById('registerBtn').disabled = busy;
+ document.getElementById('loginBtn').disabled = busy;
+}
+
+function openDatabase() {
+ return new Promise((resolve,reject) => {
+  if(!window.indexedDB) {
+   reject(new Error('Safari ไม่รองรับ IndexedDB'));
+   return;
+  }
+
+  const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+  request.onupgradeneeded = event => {
+   const database = event.target.result;
+
+   if(!database.objectStoreNames.contains('users')) {
+    database.createObjectStore('users',{keyPath:'email'});
+   }
+
+   if(!database.objectStoreNames.contains('videos')) {
+    database.createObjectStore('videos',{
+     keyPath:'id',autoIncrement:true
+    });
+   }
+  };
+
+  request.onsuccess = () => {
+   db = request.result;
+   db.onversionchange = () => db.close();
+   resolve(db);
+  };
+
+  request.onerror = () => reject(request.error);
+
+  request.onblocked = () => {
+   reject(new Error('กรุณาปิดหน้า THAI TIK ที่เปิดค้างไว้อีกหน้า'));
+  };
  });
-};
-req.onsuccess=e=>{
- db=e.target.result;
- updateAccount();
- renderFeed();
-};
+}
 
-function show(id){
- if(id==='upload'&&!user){
-  alert('สมัครสมาชิกก่อนลงคลิปนะครับ');
+function getRecord(storeName,key) {
+ return new Promise((resolve,reject) => {
+  const tx = db.transaction(storeName,'readonly');
+  const req = tx.objectStore(storeName).get(key);
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+ });
+}
+
+function saveRecord(storeName,value) {
+ return new Promise((resolve,reject) => {
+  const tx = db.transaction(storeName,'readwrite');
+  tx.objectStore(storeName).put(value);
+  tx.oncomplete = () => resolve();
+  tx.onerror = () => reject(tx.error);
+  tx.onabort = () => reject(tx.error || new Error('บันทึกไม่สำเร็จ'));
+ });
+}
+
+function getAllVideos() {
+ return new Promise((resolve,reject) => {
+  const tx = db.transaction('videos','readonly');
+  const req = tx.objectStore('videos').getAll();
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+ });
+}
+
+async function hashPassword(password) {
+ if(!window.crypto || !crypto.subtle) {
+  throw new Error('ต้องเปิดเว็บไซต์ผ่าน HTTPS เพื่อรักษาความปลอดภัย');
+ }
+ const data = new TextEncoder().encode(password);
+ const result = await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(result))
+  .map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+function cleanEmail(value) {
+ return value.trim().toLowerCase();
+}
+
+async function register() {
+ if(!db) return message('ฐานข้อมูลยังไม่พร้อม กรุณารอสักครู่');
+
+ const email = cleanEmail(document.getElementById('email').value);
+ const password = document.getElementById('password').value;
+ const nickname = document.getElementById('nickname').value.trim();
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+  return message('กรุณากรอกอีเมลให้ถูกต้อง');
+
+ if(password.length < 8)
+  return message('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+
+ if(!nickname)
+  return message('กรุณากรอกชื่อสมาชิก');
+
+ setBusy(true);
+
+ try {
+  const oldUser = await getRecord('users',email);
+
+  if(oldUser) {
+   message('อีเมลนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ');
+   return;
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  await saveRecord('users',{
+   email:email,
+   passwordHash:passwordHash,
+   nickname:nickname,
+   createdAt:Date.now()
+  });
+
+  currentUser = email;
+  localStorage.setItem('thai_session',email);
+
+  message('สมัครสมาชิกสำเร็จแล้ว!');
+  updateAccount();
+  show('home');
+
+ } catch(error) {
+  message('เกิดข้อผิดพลาด: '+error.message);
+ } finally {
+  setBusy(false);
+ }
+}
+
+async function login() {
+ if(!db) return message('ฐานข้อมูลยังไม่พร้อม');
+
+ const email = cleanEmail(document.getElementById('email').value);
+ const password = document.getElementById('password').value;
+
+ if(!email || !password)
+  return message('กรุณากรอกอีเมลและรหัสผ่าน');
+
+ setBusy(true);
+
+ try {
+  const user = await getRecord('users',email);
+
+  if(!user) {
+   message('ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน');
+   return;
+  }
+
+  const hash = await hashPassword(password);
+
+  if(hash !== user.passwordHash) {
+   message('รหัสผ่านไม่ถูกต้อง');
+   return;
+  }
+
+  currentUser = email;
+  localStorage.setItem('thai_session',email);
+
+  message('เข้าสู่ระบบสำเร็จ!');
+  updateAccount();
+  show('home');
+
+ } catch(error) {
+  message('เข้าสู่ระบบไม่สำเร็จ: '+error.message);
+ } finally {
+  setBusy(false);
+ }
+}
+
+async function restoreSession() {
+ const email = localStorage.getItem('thai_session');
+ if(!email) return;
+
+ const user = await getRecord('users',email);
+
+ if(user) {
+  currentUser = email;
+  updateAccount();
+ }
+}
+
+function updateAccount() {
+ const name = currentUser ?
+  localStorage.getItem('thai_name') || currentUser : 'ผู้เข้าชม';
+
+ document.getElementById('userLabel').textContent = name;
+ document.getElementById('profileName').textContent = name;
+ document.getElementById('profileEmail').textContent = currentUser || 'ยังไม่ได้สมัคร';
+}
+
+function logout() {
+ currentUser = null;
+ localStorage.removeItem('thai_session');
+ updateAccount();
+ show('home');
+}
+
+function show(id) {
+ if(id==='upload' && !currentUser) {
+  alert('กรุณาสมัครสมาชิกก่อนลงคลิป');
   id='account';
  }
+
  document.querySelectorAll('.screen')
- .forEach(x=>x.classList.remove('active'));
+  .forEach(el=>el.classList.remove('active'));
+
  document.getElementById(id).classList.add('active');
- if(id==='upload')renderMine();
- if(id==='home')renderFeed();
+
+ if(id==='home') renderFeed();
+ if(id==='upload') renderMine();
 }
 
-function login(){
- let email=document.getElementById('email').value.trim();
- let name=document.getElementById('nickname').value.trim();
- if(!email.includes('@'))return alert('กรุณากรอกอีเมล');
- localStorage.setItem('thai_user',email);
- localStorage.setItem('thai_name',name||email.split('@')[0]);
- user=email;
- updateAccount();
- alert('บันทึกบัญชีในเครื่องแล้ว');
- show('home');
-}
+document.getElementById('file').addEventListener('change',event=>{
+ chosenFile = event.target.files[0] || null;
 
-function logout(){
- localStorage.removeItem('thai_user');
- localStorage.removeItem('thai_name');
- user=null;
- updateAccount();
- show('home');
-}
+ const preview = document.getElementById('preview');
 
-function updateAccount(){
- document.getElementById('accountBtn').innerText=
- user?'👤 '+localStorage.getItem('thai_name'):'เข้าสู่ระบบ';
- document.getElementById('accountInfo').innerText=
- user?'เข้าสู่ระบบด้วย '+user:'ยังไม่ได้เข้าสู่ระบบ';
-}
+ if(previewURL) URL.revokeObjectURL(previewURL);
 
-document.getElementById('file').onchange=e=>{
- chosen=e.target.files[0];
- let v=document.getElementById('preview');
- if(chosen){
-  v.src=URL.createObjectURL(chosen);
-  v.hidden=false;
+ if(chosenFile) {
+  previewURL = URL.createObjectURL(chosenFile);
+  preview.src = previewURL;
+  preview.hidden = false;
+ } else {
+  preview.hidden = true;
  }
-};
+});
 
-function saveVideo(){
- if(!user)return alert('กรุณาสมัครสมาชิก');
- if(!chosen)return alert('เลือกวิดีโอก่อน');
- let tx=db.transaction('videos','readwrite');
- tx.objectStore('videos').add({
-  owner:user,
-  name:document.getElementById('caption').value,
-  blob:chosen,
-  published:false,
-  date:Date.now()
- });
- tx.oncomplete=()=>{
-  alert('เก็บคลิปในมือถือแล้ว');
-  chosen=null;
-  document.getElementById('file').value='';
-  document.getElementById('preview').hidden=true;
-  document.getElementById('caption').value='';
+async function saveVideo() {
+ if(!currentUser) return alert('กรุณาเข้าสู่ระบบ');
+ if(!chosenFile) return alert('กรุณาเลือกวิดีโอ');
+ if(!db) return alert('ฐานข้อมูลยังไม่พร้อม');
+
+ try {
+  await saveRecord('videos',{
+   owner:currentUser,
+   name:document.getElementById('caption').value.trim(),
+   blob:chosenFile,
+   published:false,
+   date:Date.now()
+  });
+
+  alert('บันทึกคลิปในมือถือสำเร็จ');
+
+  chosenFile = null;
+  document.getElementById('file').value = '';
+  document.getElementById('caption').value = '';
+  document.getElementById('preview').hidden = true;
+
+  if(previewURL) URL.revokeObjectURL(previewURL);
+  previewURL = null;
+
   renderMine();
- };
+
+ } catch(error) {
+  alert('บันทึกวิดีโอไม่ได้: '+error.message);
+ }
 }
 
-function getVideos(callback){
- let tx=db.transaction('videos','readonly');
- let r=tx.objectStore('videos').getAll();
- r.onsuccess=()=>callback(r.result);
+async function renderMine() {
+ if(!db || !currentUser) return;
+
+ const box = document.getElementById('myVideos');
+ box.textContent = '';
+
+ try {
+  const items = await getAllVideos();
+
+  items.filter(x=>x.owner===currentUser).reverse().forEach(item=>{
+   const el = document.createElement('div');
+   el.className='item';
+
+   const title=document.createElement('p');
+   title.textContent=item.name || 'วิดีโอของฉัน';
+
+   const status=document.createElement('p');
+   status.className='muted';
+   status.textContent=item.published?'เผยแพร่ในเครื่อง':'ส่วนตัว';
+
+   const publish=document.createElement('button');
+   publish.textContent=item.published?'ตั้งเป็นส่วนตัว':'เผยแพร่';
+   publish.onclick=()=>togglePublish(item.id,!item.published);
+
+   const del=document.createElement('button');
+   del.className='secondary';
+   del.style.marginLeft='8px';
+   del.textContent='ลบ';
+   del.onclick=()=>deleteVideo(item.id);
+
+   el.append(title,status,publish,del);
+   box.appendChild(el);
+  });
+
+ } catch(error) {
+  box.textContent='โหลดคลิปไม่สำเร็จ';
+ }
 }
 
-function renderFeed(){
- if(!db)return;
- let feed=document.getElementById('feed');
- feed.innerHTML='';
- objectUrls.forEach(URL.revokeObjectURL);
- objectUrls=[];
- let query=(document.getElementById('search')?.value||'').toLowerCase();
+async function renderFeed() {
+ if(!db) return;
 
- getVideos(items=>{
-  let posts=items.filter(x=>x.published&&
-   (x.name||'').toLowerCase().includes(query));
-  posts.reverse();
+ const feed=document.getElementById('feed');
 
-  if(!posts.length){
-   feed.innerHTML=`
-   <div class="post">
-    <div class="demo">
-     <div>🇹🇭<br><b>THAI TIK</b>
-     <p>วิดีโอของคนไทย</p>
-     <small>ยังไม่มีคลิปสาธารณะ</small>
-     <small>คลิปที่บันทึกในมือถือเครื่องนี้<br>
-     ยังไม่ปรากฏบนอุปกรณ์อื่น</small></div>
-    </div>
-   </div>`;
+ feedURLs.forEach(url=>URL.revokeObjectURL(url));
+ feedURLs=[];
+
+ feed.textContent='';
+
+ try {
+  const items=await getAllVideos();
+  const posts=items.filter(x=>x.published).reverse();
+
+  if(!posts.length) {
+   const card=document.createElement('div');
+   card.className='card';
+   card.innerHTML='<h2>🇹🇭 THAI TIK</h2><p>พื้นที่วิดีโอของคนไทย</p><p class="muted">ยังไม่มีคลิปสาธารณะในเครื่องนี้</p>';
+   feed.appendChild(card);
    return;
   }
 
   posts.forEach(item=>{
-   let url=URL.createObjectURL(item.blob);
-   objectUrls.push(url);
-   let post=document.createElement('div');
+   const post=document.createElement('div');
    post.className='post';
-   let video=document.createElement('video');
+
+   const video=document.createElement('video');
+   const url=URL.createObjectURL(item.blob);
+   feedURLs.push(url);
    video.src=url;
    video.controls=true;
    video.playsInline=true;
    video.loop=true;
-   let info=document.createElement('div');
+
+   const info=document.createElement('div');
    info.className='info';
-   info.textContent='@'+item.owner+' · '+item.name;
-   let actions=document.createElement('div');
-   actions.className='actions';
-   let like=document.createElement('button');
-   like.textContent='♥';
-   like.onclick=()=>alert('ระบบไลก์ออนไลน์จะเพิ่มในรุ่นถัดไป');
-   let label=document.createElement('small');
-   label.textContent='ถูกใจ';
-   actions.append(like,label);
-   post.append(video,info,actions);
+   info.textContent='@'+item.owner+' '+item.name;
+
+   post.append(video,info);
    feed.appendChild(post);
   });
- });
+
+ } catch(error) {
+  feed.textContent='โหลดวิดีโอไม่สำเร็จ';
+ }
 }
 
-function renderMine(){
- let box=document.getElementById('myVideos');
- box.innerHTML='';
- getVideos(items=>{
-  items.filter(x=>x.owner===user).reverse().forEach(item=>{
-   let el=document.createElement('div');
-   el.className='item';
-   let title=document.createElement('p');
-   title.textContent=item.name||'วิดีโอของฉัน';
-   let status=document.createElement('p');
-   status.className='muted';
-   status.textContent=item.published?'เผยแพร่ในเครื่องนี้':'ส่วนตัว';
-   let publish=document.createElement('button');
-   publish.textContent=item.published?'ตั้งเป็นส่วนตัว':'เผยแพร่';
-   publish.onclick=()=>toggle(item.id,!item.published);
-   let del=document.createElement('button');
-   del.textContent='ลบ';
-   del.style.background='#555';
-   del.style.marginLeft='8px';
-   del.onclick=()=>removeVideo(item.id);
-   el.append(title,status,publish,del);
-   box.appendChild(el);
-  });
- });
+async function togglePublish(id,value) {
+ const item=await getRecord('videos',id);
+ if(!item) return;
+
+ item.published=value;
+ await saveRecord('videos',item);
+
+ renderMine();
+ renderFeed();
 }
 
-function toggle(id,value){
- let tx=db.transaction('videos','readwrite');
- let store=tx.objectStore('videos');
- let r=store.get(id);
- r.onsuccess=>{
-  let item=r.result;
-  item.published=value;
-  store.put(item);
- };
+async function deleteVideo(id) {
+ if(!confirm('ต้องการลบคลิปนี้หรือไม่?')) return;
+
+ const tx=db.transaction('videos','readwrite');
+ tx.objectStore('videos').delete(id);
+
  tx.oncomplete=()=>{
   renderMine();
   renderFeed();
  };
 }
 
-function removeVideo(id){
- if(!confirm('ลบคลิปนี้หรือไม่?'))return;
- let tx=db.transaction('videos','readwrite');
- tx.objectStore('videos').delete(id);
- tx.oncomplete=()=>{renderMine();renderFeed()};
+async function startApp() {
+ try {
+  await openDatabase();
+  await restoreSession();
+  updateAccount();
+  await renderFeed();
+ } catch(error) {
+  document.getElementById('feed').textContent=
+   'เปิดฐานข้อมูลไม่ได้: '+error.message;
+ }
 }
+
+startApp();
 </script>
 </body>
 </html>
-
-  
