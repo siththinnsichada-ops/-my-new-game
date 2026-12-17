@@ -1,523 +1,754 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#080808">
-<title>THAI TIK V3.0 ONLINE</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f1e">
+<title>SECRET CHAT</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
-.app{max-width:480px;margin:auto;height:100dvh;background:#111;position:relative;overflow:hidden}
-header{height:58px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
-.logo{font-size:23px;color:#ff315b;font-weight:bold;cursor:pointer}
-.screen{display:none;height:calc(100% - 113px);overflow-y:auto}
-.screen.active{display:block}
-.card{background:#222;margin:15px;padding:18px;border-radius:13px}
-input{width:100%;padding:14px;margin:8px 0;background:#111;color:white;border:1px solid #555;border-radius:9px;font-size:16px}
-button{border:0;background:#ff315b;color:white;padding:12px 16px;border-radius:9px;font-weight:bold;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.full{width:100%;margin-top:8px}
-.secondary{background:#444}
-.muted{color:#aaa;font-size:13px}
-.status{padding:12px;border-radius:8px;background:#292929;color:#ddd;margin-top:12px;font-size:13px}
-nav{height:55px;position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;align-items:center;background:#080808;border-top:1px solid #333}
-nav button{background:none;font-size:12px;padding:5px;color:#bbb}
-nav button.active-nav{color:#ff315b}
-.post{min-height:460px;position:relative;background:#000;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #222}
-.post video,.post iframe{width:100%;height:70dvh;border:0;object-fit:contain;background:#000}
-.info{position:absolute;bottom:55px;left:15px;right:75px;text-shadow:0 2px 6px black;pointer-events:none}
-.actions{position:absolute;right:12px;bottom:65px;display:flex;flex-direction:column;gap:10px}
-.share-btn{background:rgba(0,0,0,.65);border:1px solid #555;padding:10px 12px;border-radius:50px;font-size:13px}
-.item{padding:14px;border-bottom:1px solid #444}
-video.preview{width:100%;max-height:260px;background:#000;margin-top:8px;border-radius:8px}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tabs button{flex:1;padding:10px;font-size:13px}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #080f1e;
+  color: #fff;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #1e2b40;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #20e3a2;
+}
+
+.subtitle {
+  color: #8493a8;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.container {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  padding: 18px;
+}
+
+.panel {
+  background: #111c2e;
+  border: 1px solid #24344c;
+  border-radius: 15px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #34445d;
+  background: #081324;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+input:focus, textarea:focus {
+  border-color: #20e3a2;
+}
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.primary {
+  background: #20e3a2;
+  color: #071b17;
+  width: 100%;
+}
+
+.secondary {
+  background: #253650;
+  color: white;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.danger {
+  background: transparent;
+  color: #ff7185;
+  padding: 5px;
+  font-size: 11px;
+}
+
+.status {
+  color: #20e3a2;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.room-info {
+  overflow-wrap: anywhere;
+  color: #8fa4bd;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.chat-box {
+  height: 55vh;
+  min-height: 300px;
+  max-height: 550px;
+  overflow-y: auto;
+  background: #081324;
+  border: 1px solid #24344c;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.message {
+  max-width: 85%;
+  background: #1b2b43;
+  border-radius: 12px;
+  padding: 11px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.message.mine {
+  background: #075c48;
+  margin-left: auto;
+}
+
+.message-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #b5c8d9;
+  margin-bottom: 6px;
+}
+
+.message-text {
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.time {
+  font-size: 10px;
+  color: #91a6b8;
+  margin-top: 6px;
+}
+
+.send-area {
+  display: flex;
+  gap: 8px;
+}
+
+.send-area textarea {
+  resize: none;
+  min-height: 48px;
+  margin: 0;
+}
+
+.send-area button {
+  background: #20e3a2;
+  color: #071b17;
+  min-width: 75px;
+}
+
+.small-note {
+  font-size: 11px;
+  color: #8394a9;
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+
+#notice {
+  font-size: 13px;
+  color: #20e3a2;
+  margin: 10px 0;
+  text-align: center;
+}
+
 </style>
 </head>
+
 <body>
-<div class="app">
 
 <header>
- <div class="logo" onclick="resetFilterAndHome()">🇹🇭 THAI TIK</div>
- <small id="userLabel">ผู้เข้าชม</small>
+  <div class="logo">🔒 SECRET CHAT</div>
+  <div class="subtitle">PRIVATE ROOM • REALTIME MESSAGING</div>
 </header>
 
-<section id="home" class="screen active">
- <div id="feed">
-  <div class="card">กำลังเชื่อมต่อเซิร์ฟเวอร์ THAI TIK...</div>
- </div>
-</section>
+<div class="container">
 
-<section id="account" class="screen">
- <div class="card">
-  <h2>สมาชิก THAI TIK ออนไลน์</h2>
-  <p class="muted">สมัครครั้งเดียว ใช้งานและลงคลิปได้ทุกเครื่อง</p>
-
-  <input id="email" type="email" autocomplete="email" placeholder="อีเมล">
-  <input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)">
-  <input id="nickname" autocomplete="nickname" placeholder="ชื่อที่แสดง (เช่น บ่าวหยอง)">
-
-  <button class="full" id="registerBtn" onclick="register()">สมัครสมาชิก</button>
-  <button class="full secondary" id="loginBtn" onclick="login()">เข้าสู่ระบบ</button>
-
-  <div id="message" class="status">
-   กรุณากรอกข้อมูลเพื่อสมัครหรือเข้าสู่ระบบ
-  </div>
- </div>
-</section>
-
-<section id="upload" class="screen">
- <div class="card">
-  <h2>＋ ลงคลิปออนไลน์</h2>
-  <div class="tabs">
-   <button id="modeFileBtn" onclick="setUploadMode('file')">📁 อัปโหลดไฟล์</button>
-   <button id="modeUrlBtn" class="secondary" onclick="setUploadMode('url')">🔗 วางลิงก์วิดีโอ</button>
+  <div id="loading" class="panel">
+    กำลังเชื่อมต่อระบบ...
   </div>
 
-  <div id="fileModeBox">
-   <p class="muted">เลือกไฟล์วิดีโอจากเครื่อง (แนะนำไม่เกิน 50MB)</p>
-   <input id="file" type="file" accept="video/*">
-   <video id="preview" class="preview" controls playsinline hidden></video>
+  <div id="home" class="hidden">
+
+    <div class="panel">
+      <h2>🔐 สร้างห้องแชทใหม่</h2>
+      <p class="room-info">
+        สร้างห้องส่วนตัว แล้วแชร์ลิงก์ให้เพื่อนเข้ามาคุย
+      </p>
+      <input id="newName" maxlength="24"
+        placeholder="ชื่อที่ใช้ในห้องแชท">
+      <button class="primary" id="createBtn">
+        + สร้างห้องแชท
+      </button>
+    </div>
+
+    <div class="panel">
+      <h2>🔗 เข้าร่วมห้องแชท</h2>
+      <p class="room-info">
+        หากมีลิงก์ห้องแชท ให้เปิดลิงก์นั้นเพื่อเข้าร่วม
+      </p>
+    </div>
+
   </div>
 
-  <div id="urlModeBox" hidden>
-   <p class="muted">รองรับลิงก์ YouTube, TikTok หรือลิงก์ไฟล์ .mp4 โดยตรง</p>
-   <input id="videoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... หรือลิงก์ .mp4">
+  <div id="joinPanel" class="panel hidden">
+    <h2>🚪 เข้าร่วมห้องแชท</h2>
+    <div class="room-info" id="joinRoomId"></div>
+    <input id="joinName" maxlength="24"
+      placeholder="ใส่ชื่อของคุณ">
+    <button class="primary" id="joinBtn">
+      เข้าสู่ห้องแชท
+    </button>
   </div>
 
-  <input id="caption" placeholder="คำบรรยายคลิป">
+  <div id="chatPanel" class="hidden">
 
-  <button class="full" id="saveVideoBtn" onclick="publishVideo()">
-   โพสต์ลงออนไลน์ให้ทุกคนเห็น
-  </button>
-  <div id="uploadStatus" class="status" hidden></div>
- </div>
+    <div class="panel">
+      <h2>💬 ห้องแชทส่วนตัว</h2>
+      <div class="room-info" id="roomIdText"></div>
+      <button class="primary" id="shareBtn">
+        🔗 แชร์ลิงก์ห้องแชท
+      </button>
+      <button class="secondary" id="copyBtn">
+        📋 คัดลอกลิงก์
+      </button>
+      <button class="secondary" id="backBtn">
+        ← กลับหน้าหลัก
+      </button>
+    </div>
 
- <div class="card">
-  <h3>คลิปของฉัน</h3>
-  <div id="myVideos"></div>
- </div>
-</section>
+    <div class="panel">
+      <div id="chatMessages" class="chat-box"></div>
 
-<section id="profile" class="screen">
- <div class="card">
-  <h2>โปรไฟล์</h2>
-  <p id="profileName"></p>
-  <p id="profileEmail" class="muted"></p>
-  <button class="full secondary" id="logoutBtn" onclick="logout()">ออกจากระบบ</button>
- </div>
-</section>
+      <div class="send-area">
+        <textarea id="messageInput"
+          maxlength="2000"
+          placeholder="พิมพ์ข้อความ..."></textarea>
+        <button id="sendBtn">ส่ง</button>
+      </div>
 
-<nav>
- <button id="nav-home" class="active-nav" onclick="show('home')">🏠<br>หน้าแรก</button>
- <button id="nav-account" onclick="show('account')">👤<br>สมาชิก</button>
- <button id="nav-upload" onclick="show('upload')">➕<br>ลงคลิป</button>
- <button id="nav-profile" onclick="show('profile')">⚙️<br>โปรไฟล์</button>
-</nav>
+      <div class="small-note">
+        ข้อความจะถูกเก็บไว้จนกว่าจะถูกลบ<br>
+        คุณสามารถลบได้เฉพาะข้อความของตัวเอง
+      </div>
+    </div>
+
+  </div>
+
+  <div id="notice"></div>
+
+  <div class="small-note">
+    SECRET CHAT • PRIVATE ROOM
+  </div>
+
 </div>
 
-<script>
-'use strict';
+<script type="module">
 
-// ==========================================
-// ใส่ค่าจาก Supabase Project Settings -> API
-// ==========================================
-const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+import {
+  getAuth,
+  signInAnonymously
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  get,
+  set,
+  push,
+  remove,
+  onChildAdded,
+  onChildRemoved,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+
+/* ==================================
+   1. ใส่ Firebase Configuration ตรงนี้
+================================== */
+
+const firebaseConfig = {
+  apiKey: "ใส่_API_KEY",
+  authDomain: "ใส่_PROJECT_ID.firebaseapp.com",
+  databaseURL: "ใส่_DATABASE_URL",
+  projectId: "ใส่_PROJECT_ID",
+  storageBucket: "ใส่_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "ใส่_SENDER_ID",
+  appId: "ใส่_APP_ID"
+};
+
+
+/* ==================================
+   2. เริ่มต้นระบบ
+================================== */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
 
 let currentUser = null;
-let chosenFile = null;
-let previewURL = null;
-let uploadMode = 'file';
-let sharedVideoId = new URLSearchParams(window.location.search).get('v');
+let currentRoom = null;
+let messageListeners = [];
+let sending = false;
 
-function message(text) {
- document.getElementById('message').textContent = text;
-}
-
-function setUploadStatus(text) {
- const box = document.getElementById('uploadStatus');
- if (!text) {
-  box.hidden = true;
-  return;
- }
- box.hidden = false;
- box.textContent = text;
-}
-
-function setBusy(busy) {
- document.getElementById('registerBtn').disabled = busy;
- document.getElementById('loginBtn').disabled = busy;
-}
-
-function setUploadMode(mode) {
- uploadMode = mode;
- document.getElementById('fileModeBox').hidden = mode !== 'file';
- document.getElementById('urlModeBox').hidden = mode !== 'url';
- document.getElementById('modeFileBtn').className = mode === 'file' ? '' : 'secondary';
- document.getElementById('modeUrlBtn').className = mode === 'url' ? '' : 'secondary';
-}
-
-function getDisplayName(user) {
- if (!user) return 'ผู้เข้าชม';
- return user.user_metadata?.nickname || user.email.split('@')[0];
-}
-
-function updateAccount() {
- const name = getDisplayName(currentUser);
- document.getElementById('userLabel').textContent = name;
- document.getElementById('profileName').textContent = currentUser
-  ? 'ชื่อที่แสดง: ' + name
-  : 'ยังไม่ได้เข้าสู่ระบบ';
- document.getElementById('profileEmail').textContent = currentUser
-  ? currentUser.email
-  : 'กรุณาสมัครหรือเข้าสู่ระบบเพื่อลงคลิป';
- document.getElementById('logoutBtn').style.display = currentUser ? 'block' : 'none';
-}
-
-async function register() {
- const email = document.getElementById('email').value.trim();
- const password = document.getElementById('password').value;
- const nickname = document.getElementById('nickname').value.trim();
-
- if (!email || password.length < 6 || !nickname) {
-  return message('กรุณากรอกอีเมล รหัสผ่าน (6 ตัวขึ้นไป) และชื่อที่แสดง');
- }
-
- setBusy(true);
- message('กำลังสมัครสมาชิก...');
-
- const { data, error } = await sb.auth.signUp({
-  email,
-  password,
-  options: { data: { nickname } }
- });
-
- setBusy(false);
-
- if (error) {
-  return message('สมัครไม่สำเร็จ: ' + error.message);
- }
-
- currentUser = data.user;
- updateAccount();
- message('สมัครสมาชิกสำเร็จ!');
- show('home');
-}
-
-async function login() {
- const email = document.getElementById('email').value.trim();
- const password = document.getElementById('password').value;
-
- if (!email || !password) {
-  return message('กรุณากรอกอีเมลและรหัสผ่าน');
- }
-
- setBusy(true);
- message('กำลังเข้าสู่ระบบ...');
-
- const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
- setBusy(false);
-
- if (error) {
-  return message('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
- }
-
- currentUser = data.user;
- updateAccount();
- message('เข้าสู่ระบบสำเร็จ!');
- show('home');
-}
-
-async function logout() {
- await sb.auth.signOut();
- currentUser = null;
- updateAccount();
- show('home');
-}
+const $ = id => document.getElementById(id);
 
 function show(id) {
- if (id === 'upload' && !currentUser) {
-  alert('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกก่อนลงคลิป');
-  id = 'account';
- }
-
- document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
- document.getElementById(id).classList.add('active');
-
- document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-nav'));
- const navBtn = document.getElementById('nav-' + id);
- if (navBtn) navBtn.classList.add('active-nav');
-
- if (id === 'home') renderFeed();
- if (id === 'upload') renderMine();
- if (id === 'profile') updateAccount();
+  $(id).classList.remove("hidden");
 }
 
-function resetFilterAndHome() {
- sharedVideoId = null;
- const url = new URL(window.location.href);
- url.searchParams.delete('v');
- window.history.replaceState({}, '', url);
- show('home');
+function hide(id) {
+  $(id).classList.add("hidden");
 }
 
-document.getElementById('file').addEventListener('change', event => {
- chosenFile = event.target.files[0] || null;
- const preview = document.getElementById('preview');
-
- if (previewURL) {
-  URL.revokeObjectURL(previewURL);
-  previewURL = null;
- }
-
- if (chosenFile) {
-  previewURL = URL.createObjectURL(chosenFile);
-  preview.src = previewURL;
-  preview.hidden = false;
- } else {
-  preview.removeAttribute('src');
-  preview.hidden = true;
- }
-});
-
-function convertToEmbedUrl(rawUrl) {
- try {
-  const u = new URL(rawUrl);
-  // รองรับลิงก์ YouTube ปกติ และ YouTube Shorts
-  if (u.hostname.includes('youtube.com')) {
-   if (u.pathname.startsWith('/shorts/')) {
-    const id = u.pathname.split('/shorts/')[1].split('/')[0];
-    return { type: 'iframe', src: `https://www.youtube.com/embed/${id}` };
-   }
-   const v = u.searchParams.get('v');
-   if (v) return { type: 'iframe', src: `https://www.youtube.com/embed/${v}` };
-  }
-  if (u.hostname === 'youtu.be') {
-   const id = u.pathname.slice(1);
-   return { type: 'iframe', src: `https://www.youtube.com/embed/${id}` };
-  }
- } catch (_) {}
- return { type: 'video', src: rawUrl };
+function notice(message) {
+  $("notice").textContent = message;
 }
 
-async function publishVideo() {
- if (!currentUser) return alert('กรุณาเข้าสู่ระบบ');
- const caption = document.getElementById('caption').value.trim();
- const btn = document.getElementById('saveVideoBtn');
+function randomRoomId() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
- let finalVideoUrl = '';
- btn.disabled = true;
+function roomLink(roomId) {
+  const url = new URL(location.href);
+  url.search = "";
+  url.searchParams.set("room", roomId);
+  return url.toString();
+}
 
- try {
-  if (uploadMode === 'file') {
-   if (!chosenFile) {
-    btn.disabled = false;
-    return alert('กรุณาเลือกไฟล์วิดีโอ');
-   }
-   setUploadStatus('กำลังอัปโหลดคลิปขึ้นออนไลน์ กรุณารอสักครู่...');
+function clearListeners() {
+  messageListeners.forEach(unsubscribe => unsubscribe());
+  messageListeners = [];
+}
 
-   const ext = chosenFile.name.split('.').pop() || 'mp4';
-   const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+function cleanText(value) {
+  return String(value ?? "").trim();
+}
 
-   const { error: uploadError } = await sb.storage
-    .from('videos')
-    .upload(filePath, chosenFile, { cacheControl: '3600', upsert: false });
 
-   if (uploadError) throw uploadError;
+/* ==================================
+   3. เข้าสู่ระบบแบบไม่ต้องสมัครสมาชิก
+================================== */
 
-   const { data: pubData } = sb.storage.from('videos').getPublicUrl(filePath);
-   finalVideoUrl = pubData.publicUrl;
-  } else {
-   finalVideoUrl = document.getElementById('videoUrlInput').value.trim();
-   if (!finalVideoUrl) {
-    btn.disabled = false;
-    return alert('กรุณาวางลิงก์วิดีโอ');
-   }
+async function initialize() {
+  try {
+    const result = await signInAnonymously(auth);
+    currentUser = result.user;
+
+    hide("loading");
+
+    const params = new URLSearchParams(location.search);
+    const roomId = params.get("room");
+
+    if (roomId) {
+      await prepareJoin(roomId);
+    } else {
+      show("home");
+    }
+
+  } catch (error) {
+    console.error(error);
+    $("loading").textContent =
+      "เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ Firebase Configuration และการตั้งค่า Authentication";
+  }
+}
+
+
+/* ==================================
+   4. สร้างห้องใหม่
+================================== */
+
+async function createRoom() {
+  const name = cleanText($("newName").value);
+
+  if (!name) {
+    notice("กรุณาใส่ชื่อของคุณ");
+    return;
   }
 
-  setUploadStatus('กำลังบันทึกข้อมูลลงฟีดสาธารณะ...');
+  const roomId = randomRoomId();
 
-  const { error: dbError } = await sb.from('videos').insert({
-   user_id: currentUser.id,
-   author_name: getDisplayName(currentUser),
-   caption,
-   video_url: finalVideoUrl,
-   published: true
+  try {
+    await set(ref(db, `rooms/${roomId}/info`), {
+      createdAt: serverTimestamp(),
+      createdBy: currentUser.uid,
+      version: 1
+    });
+
+    currentRoom = roomId;
+
+    const url = roomLink(roomId);
+    history.replaceState({}, "", url);
+
+    await enterChat(roomId, name);
+
+  } catch (error) {
+    console.error(error);
+    notice("สร้างห้องไม่สำเร็จ: " + error.message);
+  }
+}
+
+
+/* ==================================
+   5. ตรวจสอบห้องก่อนเข้าร่วม
+================================== */
+
+async function prepareJoin(roomId) {
+  if (!/^[a-f0-9]{32}$/.test(roomId)) {
+    $("loading").textContent = "ลิงก์ห้องแชทไม่ถูกต้อง";
+    show("loading");
+    return;
+  }
+
+  try {
+    const snapshot = await get(ref(db, `rooms/${roomId}/info`));
+
+    if (!snapshot.exists()) {
+      $("loading").textContent = "ไม่พบห้องแชทนี้";
+      show("loading");
+      return;
+    }
+
+    currentRoom = roomId;
+    $("joinRoomId").textContent = "ROOM ID: " + roomId;
+    show("joinPanel");
+
+  } catch (error) {
+    console.error(error);
+    $("loading").textContent = "ไม่สามารถเข้าถึงห้องแชทได้";
+    show("loading");
+  }
+}
+
+
+/* ==================================
+   6. เข้าสู่ห้องแชท
+================================== */
+
+async function joinRoom() {
+  const name = cleanText($("joinName").value);
+
+  if (!name) {
+    notice("กรุณาใส่ชื่อของคุณ");
+    return;
+  }
+
+  await enterChat(currentRoom, name);
+}
+
+async function enterChat(roomId, name) {
+  const roomSnapshot = await get(ref(db, `rooms/${roomId}/info`));
+
+  if (!roomSnapshot.exists()) {
+    notice("ไม่พบห้องแชทนี้");
+    return;
+  }
+
+  currentRoom = roomId;
+  window.myChatName = name.slice(0, 24);
+
+  hide("home");
+  hide("joinPanel");
+  show("chatPanel");
+
+  $("roomIdText").textContent = "ROOM ID: " + roomId;
+  $("chatMessages").innerHTML = "";
+
+  clearListeners();
+  listenMessages(roomId);
+}
+
+
+/* ==================================
+   7. ฟังข้อความแบบเรียลไทม์
+================================== */
+
+function listenMessages(roomId) {
+  const messagesRef = ref(db, `rooms/${roomId}/messages`);
+
+  const addListener = onChildAdded(messagesRef, snapshot => {
+    renderMessage(snapshot.key, snapshot.val());
   });
 
-  if (dbError) throw dbError;
+  const removeListener = onChildRemoved(messagesRef, snapshot => {
+    const element = document.getElementById("msg-" + snapshot.key);
+    if (element) element.remove();
+  });
 
-  // รีเซ็ตฟอร์ม
-  chosenFile = null;
-  document.getElementById('file').value = '';
-  document.getElementById('videoUrlInput').value = '';
-  document.getElementById('caption').value = '';
-  document.getElementById('preview').hidden = true;
-  setUploadStatus('');
-
-  alert('โพสต์คลิปออนไลน์สำเร็จ! ทุกคนเห็นคลิปนี้แล้ว');
-  await renderMine();
-  show('home');
- } catch (err) {
-  setUploadStatus('');
-  alert('เกิดข้อผิดพลาด: ' + err.message);
- } finally {
-  btn.disabled = false;
- }
+  messageListeners.push(addListener, removeListener);
 }
 
-async function shareClip(videoId, caption) {
- const shareUrl = `${window.location.origin}${window.location.pathname}?v=${videoId}`;
- try {
+
+/* ==================================
+   8. แสดงข้อความ
+================================== */
+
+function renderMessage(id, message) {
+  if (!message || !message.uid) return;
+
+  const box = $("chatMessages");
+
+  const item = document.createElement("div");
+  item.className = "message";
+
+  if (message.uid === currentUser.uid) {
+    item.classList.add("mine");
+  }
+
+  item.id = "msg-" + id;
+
+  const head = document.createElement("div");
+  head.className = "message-head";
+
+  const name = document.createElement("span");
+  name.textContent = message.name || "ผู้ใช้";
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.className = "danger";
+  deleteBtn.textContent = "ลบ";
+
+  if (message.uid === currentUser.uid) {
+    deleteBtn.addEventListener("click", () => {
+      deleteMessage(id);
+    });
+  } else {
+    deleteBtn.style.visibility = "hidden";
+  }
+
+  head.append(name, deleteBtn);
+
+  const text = document.createElement("div");
+  text.className = "message-text";
+  text.textContent = message.text || "";
+
+  const time = document.createElement("div");
+  time.className = "time";
+
+  if (message.createdAt) {
+    time.textContent = new Date(message.createdAt)
+      .toLocaleString("th-TH");
+  } else {
+    time.textContent = "กำลังส่ง...";
+  }
+
+  item.append(head, text, time);
+  box.appendChild(item);
+
+  box.scrollTop = box.scrollHeight;
+}
+
+
+/* ==================================
+   9. ส่งข้อความ
+================================== */
+
+async function sendMessage() {
+  if (sending || !currentRoom) return;
+
+  const text = cleanText($("messageInput").value);
+
+  if (!text) return;
+
+  if (text.length > 2000) {
+    notice("ข้อความยาวเกิน 2,000 ตัวอักษร");
+    return;
+  }
+
+  sending = true;
+  $("sendBtn").disabled = true;
+
+  try {
+    const messagesRef =
+      ref(db, `rooms/${currentRoom}/messages`);
+
+    const newMessage = push(messagesRef);
+
+    await set(newMessage, {
+      uid: currentUser.uid,
+      name: window.myChatName,
+      text: text,
+      createdAt: serverTimestamp()
+    });
+
+    $("messageInput").value = "";
+    notice("");
+
+  } catch (error) {
+    console.error(error);
+    notice("ส่งข้อความไม่สำเร็จ");
+  } finally {
+    sending = false;
+    $("sendBtn").disabled = false;
+  }
+}
+
+
+/* ==================================
+   10. ลบข้อความของตัวเอง
+================================== */
+
+async function deleteMessage(id) {
+  if (!currentRoom) return;
+
+  if (!confirm("ต้องการลบข้อความนี้ใช่ไหม?")) return;
+
+  try {
+    const messageRef =
+      ref(db, `rooms/${currentRoom}/messages/${id}`);
+
+    const snapshot = await get(messageRef);
+
+    if (!snapshot.exists()) return;
+
+    if (snapshot.val().uid !== currentUser.uid) {
+      notice("คุณไม่มีสิทธิ์ลบข้อความนี้");
+      return;
+    }
+
+    await remove(messageRef);
+
+  } catch (error) {
+    console.error(error);
+    notice("ลบข้อความไม่สำเร็จ");
+  }
+}
+
+
+/* ==================================
+   11. แชร์ลิงก์ห้อง
+================================== */
+
+async function shareRoom() {
+  const url = roomLink(currentRoom);
+
   if (navigator.share) {
-   await navigator.share({
-    title: 'THAI TIK',
-    text: caption || 'มาดูคลิปนี้ใน THAI TIK',
-    url: shareUrl
-   });
+    try {
+      await navigator.share({
+        title: "SECRET CHAT",
+        text: "เข้าร่วมห้องแชทส่วนตัวกับฉัน",
+        url: url
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        copyRoomLink();
+      }
+    }
   } else {
-   await navigator.clipboard.writeText(shareUrl);
-   alert('คัดลอกลิงก์คลิปแล้ว ส่งให้เพื่อนดูได้เลย:\n' + shareUrl);
+    copyRoomLink();
   }
- } catch (_) {}
 }
 
-async function renderFeed() {
- const feed = document.getElementById('feed');
- feed.innerHTML = '<div class="card">กำลังโหลดฟีดออนไลน์...</div>';
+async function copyRoomLink() {
+  const url = roomLink(currentRoom);
 
- const { data: posts, error } = await sb
-  .from('videos')
-  .select('*')
-  .eq('published', true)
-  .order('created_at', { ascending: false })
-  .limit(30);
-
- if (error) {
-  feed.innerHTML = `<div class="card">โหลดฟีดไม่สำเร็จ: ${error.message}</div>`;
-  return;
- }
-
- if (!posts || !posts.length) {
-  feed.innerHTML = '<div class="card"><h2>🇹🇭 THAI TIK</h2><p>ยังไม่มีคลิปในระบบ ลองลงคลิปแรกเลย!</p></div>';
-  return;
- }
-
- // ถ้าเปิดผ่านลิงก์แชร์ (?v=ID) ให้ดันคลิปนั้นขึ้นมาบนสุด
- if (sharedVideoId) {
-  const idx = posts.findIndex(p => p.id === sharedVideoId);
-  if (idx > 0) {
-   const [target] = posts.splice(idx, 1);
-   posts.unshift(target);
+  try {
+    await navigator.clipboard.writeText(url);
+    notice("คัดลอกลิงก์เรียบร้อยแล้ว");
+  } catch (error) {
+    prompt("คัดลอกลิงก์นี้", url);
   }
- }
+}
 
- feed.textContent = '';
 
- posts.forEach(item => {
-  const post = document.createElement('div');
-  post.className = 'post';
+/* ==================================
+   12. กลับหน้าหลัก
+================================== */
 
-  const media = convertToEmbedUrl(item.video_url);
-  if (media.type === 'iframe') {
-   const iframe = document.createElement('iframe');
-   iframe.src = media.src;
-   iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-   iframe.allowFullscreen = true;
-   post.appendChild(iframe);
-  } else {
-   const video = document.createElement('video');
-   video.src = media.src;
-   video.controls = true;
-   video.playsInline = true;
-   video.loop = true;
-   post.appendChild(video);
+function backHome() {
+  clearListeners();
+  currentRoom = null;
+  window.myChatName = "";
+
+  history.replaceState({}, "", location.pathname);
+
+  hide("chatPanel");
+  hide("joinPanel");
+  show("home");
+
+  $("chatMessages").innerHTML = "";
+  notice("");
+}
+
+
+/* ==================================
+   13. ปุ่มควบคุม
+================================== */
+
+$("createBtn").addEventListener("click", createRoom);
+$("joinBtn").addEventListener("click", joinRoom);
+$("sendBtn").addEventListener("click", sendMessage);
+$("shareBtn").addEventListener("click", shareRoom);
+$("copyBtn").addEventListener("click", copyRoomLink);
+$("backBtn").addEventListener("click", backHome);
+
+$("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
   }
+});
 
-  const info = document.createElement('div');
-  info.className = 'info';
-  info.textContent = '@' + item.author_name + (item.caption ? ' — ' + item.caption : '');
 
-  const actions = document.createElement('div');
-  actions.className = 'actions';
+/* เริ่มทำงาน */
 
-  const shareBtn = document.createElement('button');
-  shareBtn.className = 'share-btn';
-  shareBtn.textContent = '🔗 แชร์';
-  shareBtn.onclick = () => shareClip(item.id, item.caption);
+initialize();
 
-  actions.appendChild(shareBtn);
-  post.append(info, actions);
-  feed.appendChild(post);
- });
-}
-
-async function renderMine() {
- if (!currentUser) return;
- const box = document.getElementById('myVideos');
- box.textContent = 'กำลังโหลด...';
-
- const { data: mine, error } = await sb
-  .from('videos')
-  .select('*')
-  .eq('user_id', currentUser.id)
-  .order('created_at', { ascending: false });
-
- if (error) {
-  box.textContent = 'โหลดไม่สำเร็จ';
-  return;
- }
-
- box.textContent = '';
- if (!mine.length) {
-  box.innerHTML = '<p class="muted">ยังไม่มีคลิปที่ลงไว้</p>';
-  return;
- }
-
- mine.forEach(item => {
-  const el = document.createElement('div');
-  el.className = 'item';
-
-  const title = document.createElement('p');
-  title.textContent = item.caption || 'วิดีโอของฉัน';
-
-  const shareBtn = document.createElement('button');
-  shareBtn.textContent = 'แชร์ลิงก์';
-  shareBtn.onclick = () => shareClip(item.id, item.caption);
-
-  const del = document.createElement('button');
-  del.className = 'secondary';
-  del.style.marginLeft = '8px';
-  del.textContent = 'ลบ';
-  del.onclick = () => deleteVideo(item.id);
-
-  el.append(title, shareBtn, del);
-  box.appendChild(el);
- });
-}
-
-async function deleteVideo(id) {
- if (!confirm('ต้องการลบคลิปนี้หรือไม่?')) return;
- const { error } = await sb.from('videos').delete().eq('id', id);
- if (error) return alert('ลบไม่สำเร็จ: ' + error.message);
- await renderMine();
- await renderFeed();
-}
-
-async function startApp() {
- const { data } = await sb.auth.getSession();
- currentUser = data.session?.user || null;
- updateAccount();
- await renderFeed();
-}
-
-startApp();
 </script>
 </body>
 </html>
