@@ -1,754 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080f1e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SECRET CHAT</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:white;
+ font-family:Arial,sans-serif
 }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #080f1e;
-  color: #fff;
-  min-height: 100vh;
+header{
+ padding:20px;background:#111c2e;
+ text-align:center;font-size:22px;
+ font-weight:bold;letter-spacing:3px
 }
-
-header {
-  padding: 20px;
-  text-align: center;
-  border-bottom: 1px solid #1e2b40;
+#login{padding:25px}
+input,button{
+ padding:14px;border:0;border-radius:10px;
+ font-size:16px
 }
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  color: #20e3a2;
+input{width:100%;background:#202d42;color:white}
+button{
+ background:#20bd83;color:#001b12;
+ font-weight:bold;width:100%;margin-top:12px
 }
-
-.subtitle {
-  color: #8493a8;
-  font-size: 12px;
-  margin-top: 6px;
+#chat{display:none;padding:15px}
+#messages{
+ height:65vh;overflow-y:auto;
+ display:flex;flex-direction:column;gap:10px
 }
-
-.container {
-  width: 100%;
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
+.msg{
+ background:#1e3049;padding:12px;
+ border-radius:12px;max-width:85%;
+ overflow-wrap:anywhere
 }
-
-.panel {
-  background: #111c2e;
-  border: 1px solid #24344c;
-  border-radius: 15px;
-  padding: 18px;
-  margin-bottom: 15px;
-}
-
-h2 {
-  font-size: 18px;
-  margin-bottom: 12px;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #34445d;
-  background: #081324;
-  color: white;
-  font-size: 15px;
-  outline: none;
-  margin-bottom: 10px;
-}
-
-input:focus, textarea:focus {
-  border-color: #20e3a2;
-}
-
-button {
-  border: none;
-  border-radius: 9px;
-  padding: 13px 16px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.primary {
-  background: #20e3a2;
-  color: #071b17;
-  width: 100%;
-}
-
-.secondary {
-  background: #253650;
-  color: white;
-  width: 100%;
-  margin-top: 8px;
-}
-
-.danger {
-  background: transparent;
-  color: #ff7185;
-  padding: 5px;
-  font-size: 11px;
-}
-
-.status {
-  color: #20e3a2;
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.room-info {
-  overflow-wrap: anywhere;
-  color: #8fa4bd;
-  font-size: 12px;
-  margin-bottom: 12px;
-}
-
-.chat-box {
-  height: 55vh;
-  min-height: 300px;
-  max-height: 550px;
-  overflow-y: auto;
-  background: #081324;
-  border: 1px solid #24344c;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 12px;
-}
-
-.message {
-  max-width: 85%;
-  background: #1b2b43;
-  border-radius: 12px;
-  padding: 11px;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-
-.message.mine {
-  background: #075c48;
-  margin-left: auto;
-}
-
-.message-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
-  color: #b5c8d9;
-  margin-bottom: 6px;
-}
-
-.message-text {
-  white-space: pre-wrap;
-  line-height: 1.5;
-  font-size: 14px;
-}
-
-.time {
-  font-size: 10px;
-  color: #91a6b8;
-  margin-top: 6px;
-}
-
-.send-area {
-  display: flex;
-  gap: 8px;
-}
-
-.send-area textarea {
-  resize: none;
-  min-height: 48px;
-  margin: 0;
-}
-
-.send-area button {
-  background: #20e3a2;
-  color: #071b17;
-  min-width: 75px;
-}
-
-.small-note {
-  font-size: 11px;
-  color: #8394a9;
-  text-align: center;
-  line-height: 1.6;
-  margin-top: 15px;
-}
-
-#notice {
-  font-size: 13px;
-  color: #20e3a2;
-  margin: 10px 0;
-  text-align: center;
-}
-
+.mine{background:#12674c;align-self:flex-end}
+small{display:block;color:#b5c7d8;margin-bottom:5px}
+#sendbox{display:flex;gap:8px;margin-top:12px}
+#sendbox input{flex:1;min-width:0}
+#sendbox button{width:65px;margin:0}
 </style>
 </head>
-
 <body>
 
-<header>
-  <div class="logo">🔒 SECRET CHAT</div>
-  <div class="subtitle">PRIVATE ROOM • REALTIME MESSAGING</div>
-</header>
+<header>SECRET CHAT</header>
 
-<div class="container">
-
-  <div id="loading" class="panel">
-    กำลังเชื่อมต่อระบบ...
-  </div>
-
-  <div id="home" class="hidden">
-
-    <div class="panel">
-      <h2>🔐 สร้างห้องแชทใหม่</h2>
-      <p class="room-info">
-        สร้างห้องส่วนตัว แล้วแชร์ลิงก์ให้เพื่อนเข้ามาคุย
-      </p>
-      <input id="newName" maxlength="24"
-        placeholder="ชื่อที่ใช้ในห้องแชท">
-      <button class="primary" id="createBtn">
-        + สร้างห้องแชท
-      </button>
-    </div>
-
-    <div class="panel">
-      <h2>🔗 เข้าร่วมห้องแชท</h2>
-      <p class="room-info">
-        หากมีลิงก์ห้องแชท ให้เปิดลิงก์นั้นเพื่อเข้าร่วม
-      </p>
-    </div>
-
-  </div>
-
-  <div id="joinPanel" class="panel hidden">
-    <h2>🚪 เข้าร่วมห้องแชท</h2>
-    <div class="room-info" id="joinRoomId"></div>
-    <input id="joinName" maxlength="24"
-      placeholder="ใส่ชื่อของคุณ">
-    <button class="primary" id="joinBtn">
-      เข้าสู่ห้องแชท
-    </button>
-  </div>
-
-  <div id="chatPanel" class="hidden">
-
-    <div class="panel">
-      <h2>💬 ห้องแชทส่วนตัว</h2>
-      <div class="room-info" id="roomIdText"></div>
-      <button class="primary" id="shareBtn">
-        🔗 แชร์ลิงก์ห้องแชท
-      </button>
-      <button class="secondary" id="copyBtn">
-        📋 คัดลอกลิงก์
-      </button>
-      <button class="secondary" id="backBtn">
-        ← กลับหน้าหลัก
-      </button>
-    </div>
-
-    <div class="panel">
-      <div id="chatMessages" class="chat-box"></div>
-
-      <div class="send-area">
-        <textarea id="messageInput"
-          maxlength="2000"
-          placeholder="พิมพ์ข้อความ..."></textarea>
-        <button id="sendBtn">ส่ง</button>
-      </div>
-
-      <div class="small-note">
-        ข้อความจะถูกเก็บไว้จนกว่าจะถูกลบ<br>
-        คุณสามารถลบได้เฉพาะข้อความของตัวเอง
-      </div>
-    </div>
-
-  </div>
-
-  <div id="notice"></div>
-
-  <div class="small-note">
-    SECRET CHAT • PRIVATE ROOM
-  </div>
-
+<div id="login">
+<h2>ห้องสนทนาลับ</h2>
+<p>ตั้งชื่อเล่นเพื่อเริ่มแชท</p>
+<input id="name" placeholder="ชื่อของคุณ">
+<button onclick="enter()">เข้าห้องแชท</button>
 </div>
 
-<script type="module">
+<div id="chat">
+<h3 id="welcome">SECRET ROOM</h3>
+<div id="messages"></div>
+<div id="sendbox">
+<input id="message" placeholder="พิมพ์ข้อความ...">
+<button onclick="send()">ส่ง</button>
+</div>
+</div>
 
-import { initializeApp }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+<script>
+let username="";
+let messages=[];
 
-import {
-  getAuth,
-  signInAnonymously
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
-  getDatabase,
-  ref,
-  get,
-  set,
-  push,
-  remove,
-  onChildAdded,
-  onChildRemoved,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-
-/* ==================================
-   1. ใส่ Firebase Configuration ตรงนี้
-================================== */
-
-const firebaseConfig = {
-  apiKey: "ใส่_API_KEY",
-  authDomain: "ใส่_PROJECT_ID.firebaseapp.com",
-  databaseURL: "ใส่_DATABASE_URL",
-  projectId: "ใส่_PROJECT_ID",
-  storageBucket: "ใส่_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "ใส่_SENDER_ID",
-  appId: "ใส่_APP_ID"
-};
-
-
-/* ==================================
-   2. เริ่มต้นระบบ
-================================== */
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-
-let currentUser = null;
-let currentRoom = null;
-let messageListeners = [];
-let sending = false;
-
-const $ = id => document.getElementById(id);
-
-function show(id) {
-  $(id).classList.remove("hidden");
+function enter(){
+ username=document.getElementById("name").value.trim();
+ if(!username)return alert("กรุณาใส่ชื่อ");
+ document.getElementById("login").style.display="none";
+ document.getElementById("chat").style.display="block";
+ document.getElementById("welcome").innerText=
+ "ยินดีต้อนรับ "+username;
 }
 
-function hide(id) {
-  $(id).classList.add("hidden");
+function send(){
+ let input=document.getElementById("message");
+ let text=input.value.trim();
+ if(!text)return;
+
+ messages.push({
+  name:username,
+  text:text,
+  time:new Date().toLocaleTimeString()
+ });
+
+ input.value="";
+ render();
 }
 
-function notice(message) {
-  $("notice").textContent = message;
+function render(){
+ let area=document.getElementById("messages");
+ area.innerHTML="";
+
+ messages.forEach((m,i)=>{
+  let div=document.createElement("div");
+  div.className="msg"+
+   (m.name===username?" mine":"");
+
+  let small=document.createElement("small");
+  small.textContent=m.name+" · "+m.time;
+
+  let body=document.createElement("div");
+  body.textContent=m.text;
+
+  let del=document.createElement("button");
+  del.textContent="ลบข้อความ";
+  del.style.cssText=
+   "width:auto;padding:5px;margin-top:8px;font-size:12px";
+  del.onclick=()=>{
+   messages.splice(i,1);
+   render();
+  };
+
+  div.append(small,body,del);
+  area.appendChild(div);
+ });
+
+ area.scrollTop=area.scrollHeight;
 }
 
-function randomRoomId() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function roomLink(roomId) {
-  const url = new URL(location.href);
-  url.search = "";
-  url.searchParams.set("room", roomId);
-  return url.toString();
-}
-
-function clearListeners() {
-  messageListeners.forEach(unsubscribe => unsubscribe());
-  messageListeners = [];
-}
-
-function cleanText(value) {
-  return String(value ?? "").trim();
-}
-
-
-/* ==================================
-   3. เข้าสู่ระบบแบบไม่ต้องสมัครสมาชิก
-================================== */
-
-async function initialize() {
-  try {
-    const result = await signInAnonymously(auth);
-    currentUser = result.user;
-
-    hide("loading");
-
-    const params = new URLSearchParams(location.search);
-    const roomId = params.get("room");
-
-    if (roomId) {
-      await prepareJoin(roomId);
-    } else {
-      show("home");
-    }
-
-  } catch (error) {
-    console.error(error);
-    $("loading").textContent =
-      "เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ Firebase Configuration และการตั้งค่า Authentication";
-  }
-}
-
-
-/* ==================================
-   4. สร้างห้องใหม่
-================================== */
-
-async function createRoom() {
-  const name = cleanText($("newName").value);
-
-  if (!name) {
-    notice("กรุณาใส่ชื่อของคุณ");
-    return;
-  }
-
-  const roomId = randomRoomId();
-
-  try {
-    await set(ref(db, `rooms/${roomId}/info`), {
-      createdAt: serverTimestamp(),
-      createdBy: currentUser.uid,
-      version: 1
-    });
-
-    currentRoom = roomId;
-
-    const url = roomLink(roomId);
-    history.replaceState({}, "", url);
-
-    await enterChat(roomId, name);
-
-  } catch (error) {
-    console.error(error);
-    notice("สร้างห้องไม่สำเร็จ: " + error.message);
-  }
-}
-
-
-/* ==================================
-   5. ตรวจสอบห้องก่อนเข้าร่วม
-================================== */
-
-async function prepareJoin(roomId) {
-  if (!/^[a-f0-9]{32}$/.test(roomId)) {
-    $("loading").textContent = "ลิงก์ห้องแชทไม่ถูกต้อง";
-    show("loading");
-    return;
-  }
-
-  try {
-    const snapshot = await get(ref(db, `rooms/${roomId}/info`));
-
-    if (!snapshot.exists()) {
-      $("loading").textContent = "ไม่พบห้องแชทนี้";
-      show("loading");
-      return;
-    }
-
-    currentRoom = roomId;
-    $("joinRoomId").textContent = "ROOM ID: " + roomId;
-    show("joinPanel");
-
-  } catch (error) {
-    console.error(error);
-    $("loading").textContent = "ไม่สามารถเข้าถึงห้องแชทได้";
-    show("loading");
-  }
-}
-
-
-/* ==================================
-   6. เข้าสู่ห้องแชท
-================================== */
-
-async function joinRoom() {
-  const name = cleanText($("joinName").value);
-
-  if (!name) {
-    notice("กรุณาใส่ชื่อของคุณ");
-    return;
-  }
-
-  await enterChat(currentRoom, name);
-}
-
-async function enterChat(roomId, name) {
-  const roomSnapshot = await get(ref(db, `rooms/${roomId}/info`));
-
-  if (!roomSnapshot.exists()) {
-    notice("ไม่พบห้องแชทนี้");
-    return;
-  }
-
-  currentRoom = roomId;
-  window.myChatName = name.slice(0, 24);
-
-  hide("home");
-  hide("joinPanel");
-  show("chatPanel");
-
-  $("roomIdText").textContent = "ROOM ID: " + roomId;
-  $("chatMessages").innerHTML = "";
-
-  clearListeners();
-  listenMessages(roomId);
-}
-
-
-/* ==================================
-   7. ฟังข้อความแบบเรียลไทม์
-================================== */
-
-function listenMessages(roomId) {
-  const messagesRef = ref(db, `rooms/${roomId}/messages`);
-
-  const addListener = onChildAdded(messagesRef, snapshot => {
-    renderMessage(snapshot.key, snapshot.val());
-  });
-
-  const removeListener = onChildRemoved(messagesRef, snapshot => {
-    const element = document.getElementById("msg-" + snapshot.key);
-    if (element) element.remove();
-  });
-
-  messageListeners.push(addListener, removeListener);
-}
-
-
-/* ==================================
-   8. แสดงข้อความ
-================================== */
-
-function renderMessage(id, message) {
-  if (!message || !message.uid) return;
-
-  const box = $("chatMessages");
-
-  const item = document.createElement("div");
-  item.className = "message";
-
-  if (message.uid === currentUser.uid) {
-    item.classList.add("mine");
-  }
-
-  item.id = "msg-" + id;
-
-  const head = document.createElement("div");
-  head.className = "message-head";
-
-  const name = document.createElement("span");
-  name.textContent = message.name || "ผู้ใช้";
-
-  const deleteBtn = document.createElement("button");
-  deleteBtn.className = "danger";
-  deleteBtn.textContent = "ลบ";
-
-  if (message.uid === currentUser.uid) {
-    deleteBtn.addEventListener("click", () => {
-      deleteMessage(id);
-    });
-  } else {
-    deleteBtn.style.visibility = "hidden";
-  }
-
-  head.append(name, deleteBtn);
-
-  const text = document.createElement("div");
-  text.className = "message-text";
-  text.textContent = message.text || "";
-
-  const time = document.createElement("div");
-  time.className = "time";
-
-  if (message.createdAt) {
-    time.textContent = new Date(message.createdAt)
-      .toLocaleString("th-TH");
-  } else {
-    time.textContent = "กำลังส่ง...";
-  }
-
-  item.append(head, text, time);
-  box.appendChild(item);
-
-  box.scrollTop = box.scrollHeight;
-}
-
-
-/* ==================================
-   9. ส่งข้อความ
-================================== */
-
-async function sendMessage() {
-  if (sending || !currentRoom) return;
-
-  const text = cleanText($("messageInput").value);
-
-  if (!text) return;
-
-  if (text.length > 2000) {
-    notice("ข้อความยาวเกิน 2,000 ตัวอักษร");
-    return;
-  }
-
-  sending = true;
-  $("sendBtn").disabled = true;
-
-  try {
-    const messagesRef =
-      ref(db, `rooms/${currentRoom}/messages`);
-
-    const newMessage = push(messagesRef);
-
-    await set(newMessage, {
-      uid: currentUser.uid,
-      name: window.myChatName,
-      text: text,
-      createdAt: serverTimestamp()
-    });
-
-    $("messageInput").value = "";
-    notice("");
-
-  } catch (error) {
-    console.error(error);
-    notice("ส่งข้อความไม่สำเร็จ");
-  } finally {
-    sending = false;
-    $("sendBtn").disabled = false;
-  }
-}
-
-
-/* ==================================
-   10. ลบข้อความของตัวเอง
-================================== */
-
-async function deleteMessage(id) {
-  if (!currentRoom) return;
-
-  if (!confirm("ต้องการลบข้อความนี้ใช่ไหม?")) return;
-
-  try {
-    const messageRef =
-      ref(db, `rooms/${currentRoom}/messages/${id}`);
-
-    const snapshot = await get(messageRef);
-
-    if (!snapshot.exists()) return;
-
-    if (snapshot.val().uid !== currentUser.uid) {
-      notice("คุณไม่มีสิทธิ์ลบข้อความนี้");
-      return;
-    }
-
-    await remove(messageRef);
-
-  } catch (error) {
-    console.error(error);
-    notice("ลบข้อความไม่สำเร็จ");
-  }
-}
-
-
-/* ==================================
-   11. แชร์ลิงก์ห้อง
-================================== */
-
-async function shareRoom() {
-  const url = roomLink(currentRoom);
-
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "SECRET CHAT",
-        text: "เข้าร่วมห้องแชทส่วนตัวกับฉัน",
-        url: url
-      });
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        copyRoomLink();
-      }
-    }
-  } else {
-    copyRoomLink();
-  }
-}
-
-async function copyRoomLink() {
-  const url = roomLink(currentRoom);
-
-  try {
-    await navigator.clipboard.writeText(url);
-    notice("คัดลอกลิงก์เรียบร้อยแล้ว");
-  } catch (error) {
-    prompt("คัดลอกลิงก์นี้", url);
-  }
-}
-
-
-/* ==================================
-   12. กลับหน้าหลัก
-================================== */
-
-function backHome() {
-  clearListeners();
-  currentRoom = null;
-  window.myChatName = "";
-
-  history.replaceState({}, "", location.pathname);
-
-  hide("chatPanel");
-  hide("joinPanel");
-  show("home");
-
-  $("chatMessages").innerHTML = "";
-  notice("");
-}
-
-
-/* ==================================
-   13. ปุ่มควบคุม
-================================== */
-
-$("createBtn").addEventListener("click", createRoom);
-$("joinBtn").addEventListener("click", joinRoom);
-$("sendBtn").addEventListener("click", sendMessage);
-$("shareBtn").addEventListener("click", shareRoom);
-$("copyBtn").addEventListener("click", copyRoomLink);
-$("backBtn").addEventListener("click", backHome);
-
-$("messageInput").addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
-  }
+document.getElementById("message")
+.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
 });
-
-
-/* เริ่มทำงาน */
-
-initialize();
-
 </script>
+
 </body>
 </html>
